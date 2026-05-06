@@ -1,0 +1,108 @@
+# ============================================================
+#                     PART 1 - DATA ENGINEER
+#              Data Preparation & Preprocessing
+# ============================================================
+
+# --- STEP 1: Import Libraries ---
+import numpy as np
+import cv2
+import os
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from tensorflow.keras.utils import to_categorical
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
+print("=" * 55)
+print("         PART 1 - DATA PREPARATION")
+print("=" * 55)
+
+# --- STEP 2: Parameters ---
+IMG_SIZE    = 32
+NUM_CLASSES = 43
+DATASET_PATH = "Train"
+TEST_SIZE    = 0.2
+RANDOM_SEED  = 42
+
+# --- STEP 3: Load Images ---
+data   = []
+labels = []
+
+print("Loading dataset images...")
+
+for label in sorted(os.listdir(DATASET_PATH)):
+    class_path = os.path.join(DATASET_PATH, label)
+    if not os.path.isdir(class_path):
+        continue
+    for img_name in os.listdir(class_path):
+        try:
+            img_path = os.path.join(class_path, img_name)
+            image = cv2.imread(img_path)
+            if image is None:
+                continue
+            image = cv2.resize(image, (IMG_SIZE, IMG_SIZE))
+            image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)  # BGR → RGB
+            data.append(image)
+            labels.append(int(label))
+        except:
+            continue
+
+print(f"Loaded: {len(data)} images across {NUM_CLASSES} classes.")
+
+# --- STEP 4: Convert to Arrays ---
+data   = np.array(data,   dtype="float32")
+labels = np.array(labels, dtype="int32")
+
+# --- STEP 5: Normalize [0,255] → [0.0, 1.0] ---
+data = data / 255.0
+
+# Keep image format for augmentation (Part 2 needs it)
+data_images = data.copy()
+
+# --- STEP 6: Flatten for MLP (samples, 32×32×3) = (samples, 3072) ---
+data_flat = data.reshape(data.shape[0], -1)
+
+# --- STEP 7: One-Hot Encoding ---
+labels_encoded = to_categorical(labels, num_classes=NUM_CLASSES)
+
+# --- STEP 8: Stratified Train/Test Split ---
+# stratify=labels → every class is represented equally in both sets
+X_train, X_test, y_train, y_test = train_test_split(
+    data_flat,
+    labels_encoded,
+    test_size=TEST_SIZE,
+    random_state=RANDOM_SEED,
+    stratify=labels
+)
+
+# Image copies (same split) for the augmentation generator
+X_train_img, X_test_img, _, _ = train_test_split(
+    data_images,
+    labels_encoded,
+    test_size=TEST_SIZE,
+    random_state=RANDOM_SEED,
+    stratify=labels
+)
+
+# --- STEP 9: Data Augmentation Generator ---
+datagen = ImageDataGenerator(
+    rotation_range=10,
+    zoom_range=0.1,
+    width_shift_range=0.1,
+    height_shift_range=0.1
+)
+datagen.fit(X_train_img)
+
+print("\n" + "=" * 55)
+print("   DATA PREPARATION COMPLETED SUCCESSFULLY")
+print("=" * 55)
+print(f"  Image Size        : {IMG_SIZE} x {IMG_SIZE} px")
+print(f"  Number of Classes : {NUM_CLASSES}")
+print(f"  Features/Image    : {IMG_SIZE * IMG_SIZE * 3}  (flattened)")
+print(f"  Total Samples     : {len(X_train) + len(X_test)}")
+print(f"  Training Samples  : {len(X_train)}")
+print(f"  Testing Samples   : {len(X_test)}")
+print("=" * 55)
+print("  → X_train, X_test, y_train, y_test  : ready")
+print("  → X_train_img                        : ready")
+print("  → datagen                            : ready")
+print("=" * 55)
