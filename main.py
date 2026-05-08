@@ -11,6 +11,9 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from tensorflow.keras.utils import to_categorical
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Input
+
 
 print("=" * 55)
 print("         PART 1 - DATA PREPARATION")
@@ -105,4 +108,56 @@ print("=" * 55)
 print("  → X_train, X_test, y_train, y_test  : ready")
 print("  → X_train_img                        : ready")
 print("  → datagen                            : ready")
+print("=" * 55)
+
+
+# ============================================================
+#                     PART 2 - ML ARCHITECT
+#                    Core Model Building
+# ============================================================
+print("\n" + "=" * 55)
+print("         PART 2 - CORE MODEL BUILDING (MLP)")
+print("=" * 55)
+
+def build_mlp_model(input_dim, num_classes):
+    """
+    Constructs a Multi-Layer Perceptron (MLP) architecture using TensorFlow.
+    """
+    model = Sequential(name="Image_Classification_MLP")
+
+    # --- Input Layer ---
+    # Receives the flattened 1D array (3072 features) from Part 1
+    model.add(Input(shape=(input_dim,), name="Input_Layer"))
+
+    # --- Hidden Layers ---
+    # Using Sigmoid activation for hidden representations
+    model.add(Dense(512, activation='sigmoid', name="Hidden_Layer_1"))
+    model.add(Dense(256, activation='sigmoid', name="Hidden_Layer_2"))
+    model.add(Dense(128, activation='sigmoid', name="Hidden_Layer_3"))
+
+    # --- Output Layer ---
+    # SoftMax converts output logits to probabilities
+    model.add(Dense(num_classes, activation='softmax', name="Output_Layer"))
+
+    # --- Compilation ---
+    # Utilizing the Adam optimizer and categorical crossentropy for multi-class classification
+    model.compile(
+        optimizer='adam',
+        loss='categorical_crossentropy',
+        metrics=['accuracy']
+    )
+
+    return model
+
+# Calculate input dimension dynamically from the flattened training data
+INPUT_DIM = X_train.shape[1]
+
+print("Building the MLP architecture...")
+mlp_model = build_mlp_model(input_dim=INPUT_DIM, num_classes=NUM_CLASSES)
+
+# Display the model architecture table
+mlp_model.summary()
+
+print("\n" + "=" * 55)
+print("   MODEL ARCHITECTURE COMPLETED SUCCESSFULLY")
 print("=" * 55)
