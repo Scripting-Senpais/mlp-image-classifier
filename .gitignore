@@ -1,3 +1,11 @@
+# Ignore all CSV data files
+*.csv
+
+# Ignore dataset directories
+Meta/
+Test/
+Train/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
