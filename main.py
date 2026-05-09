@@ -161,3 +161,83 @@ mlp_model.summary()
 print("\n" + "=" * 55)
 print("   MODEL ARCHITECTURE COMPLETED SUCCESSFULLY")
 print("=" * 55)
+
+
+# ============================================================
+#            PART 3 - OPTIMIZATION & TESTING ENGINEER
+#                     Model Evaluation
+# ============================================================
+from tensorflow.keras.optimizers import Adam
+
+print("\n" + "=" * 55)
+print("         PART 3 - MODEL EVALUATION & TRAINING")
+print("=" * 55)
+
+# --- STEP 1: Hyperparameter Tuning Setup ---
+# learning rates and Mini-Batch sizes as required by your role.
+LEARNING_RATE = 0.001
+BATCH_SIZE    = 64    # Mini-Batch Training Mode
+EPOCHS        = 20
+
+print(f"Configuring training parameters:")
+print(f" -> Learning Rate : {LEARNING_RATE}")
+print(f" -> Batch Size    : {BATCH_SIZE} (Mini-Batch Mode)")
+print(f" -> Epochs        : {EPOCHS}")
+
+# Re-compiling the model to apply the explicit learning rate for tuning
+mlp_model.compile(
+    optimizer=Adam(learning_rate=LEARNING_RATE),
+    loss='categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# --- STEP 2: Execute Training Process ---
+print("\nStarting the training process...")
+history = mlp_model.fit(
+    X_train, 
+    y_train,
+    validation_data=(X_test, y_test),
+    epochs=EPOCHS,
+    batch_size=BATCH_SIZE,
+    verbose=1
+)
+
+# --- STEP 3: Plot Loss/Accuracy Curves ---
+# Plotting helps ensure the gradient isn't vanishing and 
+# the model isn't getting stuck in local minima.
+print("\nGenerating performance plots...")
+
+plt.figure(figsize=(14, 5))
+
+# Subplot 1: Model Accuracy
+plt.subplot(1, 2, 1)
+plt.plot(history.history['accuracy'], label='Train Accuracy', color='blue', linewidth=2)
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy', color='orange', linewidth=2)
+plt.title('Model Accuracy per Epoch')
+plt.xlabel('Epochs')
+plt.ylabel('Accuracy')
+plt.legend(loc='lower right')
+plt.grid(True, linestyle='--', alpha=0.7)
+
+# Subplot 2: Model Loss
+plt.subplot(1, 2, 2)
+plt.plot(history.history['loss'], label='Train Loss', color='red', linewidth=2)
+plt.plot(history.history['val_loss'], label='Validation Loss', color='orange', linewidth=2)
+plt.title('Model Loss per Epoch')
+plt.xlabel('Epochs')
+plt.ylabel('Loss')
+plt.legend(loc='upper right')
+plt.grid(True, linestyle='--', alpha=0.7)
+
+plt.tight_layout()
+plt.show()
+
+# --- STEP 4: Final Evaluation ---
+test_loss, test_acc = mlp_model.evaluate(X_test, y_test, verbose=0)
+
+print("\n" + "=" * 55)
+print("   TRAINING & EVALUATION COMPLETED SUCCESSFULLY")
+print("=" * 55)
+print(f"  Final Test Accuracy : {test_acc * 100:.2f}%")
+print(f"  Final Test Loss     : {test_loss:.4f}")
+print("=" * 55)
