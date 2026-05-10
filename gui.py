@@ -53,16 +53,9 @@ MODEL_PATH   = "mlp_model.h5"
 #  INFERENCE PIPELINE
 def preprocess_pil_image(pil_img: Image.Image) -> np.ndarray:
     
-    img = pil_img.convert("RGB")
+    img = pil_img.convert("L")
 
-    # Step 2: Center-crop to square so the sign fills the frame
-    w, h     = img.size
-    min_side = min(w, h)
-    left     = (w - min_side) // 2
-    top      = (h - min_side) // 2
-    img      = img.crop((left, top, left + min_side, top + min_side))
-
-    # Step 3: Resize to 32×32
+    # 2. MATCH MAIN.PY: Directly resize (squish), DO NOT center-crop
     img = img.resize((IMG_SIZE, IMG_SIZE), Image.LANCZOS)
 
     # Step 4-5: Normalize + flatten

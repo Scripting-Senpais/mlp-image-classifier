@@ -46,7 +46,12 @@ for label in sorted(os.listdir(DATASET_PATH)):
             if image is None:
                 continue
             image = cv2.resize(image, (IMG_SIZE, IMG_SIZE))
-            image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)  # BGR → RGB
+            image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)  # BGR → Grayscale
+            
+            # Equalize the lighting
+            clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4,4))
+            image = clahe.apply(image)
+            
             data.append(image)
             labels.append(int(label))
         except:
@@ -61,8 +66,8 @@ labels = np.array(labels, dtype="int32")
 # --- STEP 5: Normalize [0,255] → [0.0, 1.0] ---
 data = data / 255.0
 
-# Keep image format for augmentation (Part 2 needs it)
-data_images = data.copy()
+# Expand dimensions to make it (samples, 32, 32, 1)
+data_images = np.expand_dims(data, axis=-1)
 
 # --- STEP 6: Flatten for MLP (samples, 32×32×3) = (samples, 3072) ---
 data_flat = data.reshape(data.shape[0], -1)
@@ -91,10 +96,9 @@ X_train_img, X_test_img, _, _ = train_test_split(
 
 # --- STEP 9: Data Augmentation Generator ---
 datagen = ImageDataGenerator(
-    rotation_range=10,
-    zoom_range=0.1,
-    width_shift_range=0.1,
-    height_shift_range=0.1
+    rotation_range=5,  # Slight rotation is okay
+    zoom_range=0.05,   # Slight zoom is okay
+    # REMOVED shifting so the MLP learns strict pixel coordinates
 )
 datagen.fit(X_train_img)
 
