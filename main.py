@@ -8,6 +8,9 @@ import numpy as np
 import cv2
 import os
 import matplotlib.pyplot as plt
+import subprocess
+import sys
+
 from sklearn.model_selection import train_test_split
 from tensorflow.keras.utils import to_categorical
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
@@ -241,3 +244,7 @@ print("=" * 55)
 print(f"  Final Test Accuracy : {test_acc * 100:.2f}%")
 print(f"  Final Test Loss     : {test_loss:.4f}")
 print("=" * 55)
+
+
+mlp_model.save("mlp_model.h5")
+subprocess.Popen([sys.executable, "gui.py"])
